@@ -1,21 +1,25 @@
 import { motion } from "framer-motion";
-import { Trophy, Moon, Sun } from "lucide-react";
+import { Trophy, Moon, Sun, Calendar } from "lucide-react";
+import { format, isToday } from "date-fns";
 
 interface DailyProgressProps {
-  quranComplete: number;
+  quranComplete: boolean;
   linkedInCount: number;
-  bookComplete: number;
+  bookComplete: boolean;
+  selectedDate: Date;
 }
 
-const DailyProgress = ({ quranComplete, linkedInCount, bookComplete }: DailyProgressProps) => {
-  const quranProgress = (quranComplete / 10) * 100;
+const DailyProgress = ({ quranComplete, linkedInCount, bookComplete, selectedDate }: DailyProgressProps) => {
+  const quranProgress = quranComplete ? 100 : 0;
   const linkedInProgress = Math.min((linkedInCount / 100) * 100, 100);
-  const bookProgress = (bookComplete / 40) * 100;
+  const bookProgress = bookComplete ? 100 : 0;
   const overallProgress = (quranProgress + linkedInProgress + bookProgress) / 3;
 
   const hour = new Date().getHours();
   const greeting = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
-  const Icon = hour >= 18 || hour < 6 ? Moon : Sun;
+  const TimeIcon = hour >= 18 || hour < 6 ? Moon : Sun;
+
+  const isTodaySelected = isToday(selectedDate);
 
   return (
     <motion.div
@@ -23,26 +27,30 @@ const DailyProgress = ({ quranComplete, linkedInCount, bookComplete }: DailyProg
       animate={{ opacity: 1, y: 0 }}
       className="text-center mb-8"
     >
-      <div className="flex items-center justify-center gap-2 mb-2">
-        <Icon className="w-5 h-5 text-gold" />
-        <span className="text-muted-foreground">{greeting}</span>
-      </div>
+      {isTodaySelected ? (
+        <div className="flex items-center justify-center gap-2 mb-2">
+          <TimeIcon className="w-5 h-5 text-gold" />
+          <span className="text-muted-foreground">{greeting}</span>
+        </div>
+      ) : (
+        <div className="flex items-center justify-center gap-2 mb-2">
+          <Calendar className="w-5 h-5 text-primary" />
+          <span className="text-muted-foreground">Viewing past day</span>
+        </div>
+      )}
       
       <h1 className="text-3xl md:text-4xl font-bold text-foreground mb-2">
-        Daily Progress
+        {isTodaySelected ? "Today's Progress" : format(selectedDate, "MMMM d, yyyy")}
       </h1>
       
-      <p className="text-muted-foreground mb-6">
-        {new Date().toLocaleDateString('en-US', { 
-          weekday: 'long', 
-          year: 'numeric', 
-          month: 'long', 
-          day: 'numeric' 
-        })}
-      </p>
+      {isTodaySelected && (
+        <p className="text-muted-foreground mb-6">
+          {format(selectedDate, "EEEE, MMMM d, yyyy")}
+        </p>
+      )}
 
       {/* Overall progress circle */}
-      <div className="relative w-32 h-32 mx-auto">
+      <div className="relative w-32 h-32 mx-auto mt-4">
         <svg className="w-full h-full transform -rotate-90">
           <circle
             cx="64"
@@ -57,7 +65,7 @@ const DailyProgress = ({ quranComplete, linkedInCount, bookComplete }: DailyProg
             cx="64"
             cy="64"
             r="56"
-            stroke="url(#progressGradient)"
+            stroke="url(#progressGradient2)"
             strokeWidth="8"
             fill="none"
             strokeLinecap="round"
@@ -67,7 +75,7 @@ const DailyProgress = ({ quranComplete, linkedInCount, bookComplete }: DailyProg
             transition={{ type: "spring", stiffness: 50, damping: 20 }}
           />
           <defs>
-            <linearGradient id="progressGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+            <linearGradient id="progressGradient2" x1="0%" y1="0%" x2="100%" y2="0%">
               <stop offset="0%" stopColor="hsl(160, 45%, 35%)" />
               <stop offset="100%" stopColor="hsl(45, 85%, 55%)" />
             </linearGradient>
